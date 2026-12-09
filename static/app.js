@@ -299,7 +299,10 @@ function renderInspector(kind, title, properties, orderId) {
   if (orderId && orderId !== String(state.selected) && state.plan?.orders.some(o => String(o.order_id) === orderId)) {
     const jump = node("button", "text-button inspector-jump", "Focus order " + orderId);
     jump.type = "button";
-    jump.addEventListener("click", () => setSelected(orderId, false));
+    jump.addEventListener("click", () => {
+      if (state.affectedOnly) state.affectedOnly = false;
+      setSelected(orderId, false);
+    });
     head.append(jump);
   }
   const entries = Object.entries(properties || {});
@@ -430,7 +433,8 @@ function showLibrary(open) {
   el("libraryPanel").hidden = !open;
   if (open) el("closeLibrary").focus();
 }
-async function deleteScenario(sc) {
+async function deleteScenario(sc, button) {
+  if (button) button.disabled = true;
   try {
     await api("/api/scenarios/" + encodeURIComponent(sc.id), undefined, "DELETE");
     state.catalog.scenarios = state.catalog.scenarios.filter(item => item.id !== sc.id);
@@ -441,6 +445,7 @@ async function deleteScenario(sc) {
     renderLibrary();
     announce("Removed saved scenario for receipt " + sc.receipt_id + ".");
   } catch (error) {
+    if (button) button.disabled = false;
     announce(error.message, true);
   }
 }
@@ -465,7 +470,7 @@ function renderLibrary() {
     const remove = node("button", "delete-scenario", "×");
     remove.type = "button";
     remove.setAttribute("aria-label", `Delete saved scenario for ${sc.receipt_id} on ${niceDate(sc.eta)}`);
-    remove.addEventListener("click", () => deleteScenario(sc));
+    remove.addEventListener("click", () => deleteScenario(sc, remove));
     row.append(button, remove);
     return row;
   }));
@@ -476,7 +481,9 @@ function configureAgent(available) {
   badge.className = "agent-badge" + (available ? " ready" : "");
   el("agentDetails").open = Boolean(available);
   el("agentNote").hidden = Boolean(available);
-  el("investigate").disabled = !available || !state.catalog.receipts.length;
+  const canRun = Boolean(available) && Boolean(state.catalog.receipts.length);
+  el("agentQuestion").disabled = !canRun;
+  el("investigate").disabled = !canRun;
 }
 function configureDemoStrip() {
   const ids = new Set(state.catalog.receipts.map(r => String(r.id)));
@@ -490,6 +497,7 @@ async function applyPreset({receiptId, eta, useSubstitute, scope, orderId, note}
   el("eta").value = eta;
   el("substitute").checked = useSubstitute;
   el("scenarioNote").value = note || "";
+  state.affectedOnly = false;
   state.selected = orderId || null;
   state.savedKey = "";
   state.graphScope = scope || "order";
@@ -529,7 +537,10 @@ el("receipt").addEventListener("change",() => {
 el("eta").addEventListener("change",run);el("substitute").addEventListener("change",run);
 el("scenarioNote").addEventListener("input",saveState);
 el("resetDate").addEventListener("click",() => {el("eta").value=activeReceipt().eta;run();});
-el("scenarioForm").addEventListener("submit",event => {event.preventDefault();run();});
+el("scenarioForm").addEventListener("submit",event => {
+  event.preventDefault();
+  if (document.activeElement !== el("scenarioNote")) run();
+});
 el("save").addEventListener("click",save);
 el("allOrders").addEventListener("click",() => {state.affectedOnly=false;renderOrders();});
 el("affectedOrders").addEventListener("click",() => {state.affectedOnly=true;renderOrders();});

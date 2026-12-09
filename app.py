@@ -255,8 +255,11 @@ def serve(db=None, port=8765, reset=False):
         raise
     with server:
         if db is None:
-            if reset and DEFAULT_STORE.exists():
-                DEFAULT_STORE.unlink()
+            if reset:
+                if not SEED.is_file():
+                    raise FileNotFoundError(f"Seed graph does not exist: {SEED}")
+                if DEFAULT_STORE.exists():
+                    DEFAULT_STORE.unlink()
             initialize_working_copy(DEFAULT_STORE)
             db = DEFAULT_STORE
         if not db.is_file():
