@@ -1,0 +1,13 @@
+id,name,unit,source
+992,Mountain-500 Black 48,ea,AdventureWorks Product 992
+993,Mountain-500 Black 52,ea,AdventureWorks Product 993
+994,LL Bottom Bracket,ea,AdventureWorks Product 994
+3,BB Ball Bearing,ea,AdventureWorks Product 3
+3-ALT,Alternate BB Ball Bearing,ea,Demo engineering record ALT-3
+RB-1,Commuter Road Bike,ea,Demo product RB-1
+TR-1,Touring Bike,ea,Demo product TR-1
+TB-1,Tandem Bike,ea,Demo product TB-1
+DT-R,Road Drivetrain Kit,ea,Demo assembly DT-R
+DT-T,Touring Drivetrain Kit,ea,Demo assembly DT-T
+CH-1,Bike Chain,ea,Demo part CH-1
+CH-HD,Heavy-Duty Bike Chain,ea,Demo part CH-HD

@@ -1,0 +1,3 @@
+id,part_id,supplier,qty,eta,source
+PO-7001,3,Northline Bearings,50,2026-12-01,Demo PO-7001 line 1
+PO-7002,CH-1,Rivet Chainworks,40,2026-12-02,Demo PO-7002 line 1

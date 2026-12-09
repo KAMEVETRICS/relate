@@ -1,0 +1,10 @@
+parent,child,qty,unit,source
+992,994,1,ea,AdventureWorks BOM 992/994
+993,994,1,ea,AdventureWorks BOM 993/994
+994,3,10,ea,AdventureWorks BOM 994/3
+RB-1,DT-R,1,ea,Demo BOM RB-1/DT-R
+TR-1,DT-T,1,ea,Demo BOM TR-1/DT-T
+TB-1,DT-R,1,ea,Demo BOM TB-1/DT-R
+TB-1,DT-T,1,ea,Demo BOM TB-1/DT-T
+DT-R,CH-1,1,ea,Demo BOM DT-R/CH-1
+DT-T,CH-1,1,ea,Demo BOM DT-T/CH-1

@@ -1,0 +1,9 @@
+order_id,line_id,product_id,qty,need_date,source
+101,1,992,4,2026-12-02,Demo sales order 101 line 1
+102,1,993,3,2026-12-03,Demo sales order 102 line 1
+103,1,992,2,2026-12-04,Demo sales order 103 line 1
+201,1,RB-1,8,2026-12-03,Demo sales order 201 line 1
+202,1,TR-1,6,2026-12-04,Demo sales order 202 line 1
+203,1,TB-1,4,2026-12-05,Demo sales order 203 line 1
+204,1,CH-HD,6,2026-12-06,Demo service order 204 line 1
+205,1,RB-1,10,2026-12-08,Demo sales order 205 line 1

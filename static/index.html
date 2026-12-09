@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Shortage planner · Supply Manager</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to planner</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Supply Manager</div>
+      <div class="saved-wrap">
+        <button class="library-button" id="libraryButton" aria-expanded="false" aria-controls="libraryPanel"><span class="book-icon" aria-hidden="true"></span>Saved scenarios <span id="libraryCount" class="count">0</span></button>
+        <section class="library panel" id="libraryPanel" aria-labelledby="libraryTitle" hidden>
+          <div class="library-heading"><h2 id="libraryTitle">Saved scenarios</h2><button type="button" id="closeLibrary" aria-label="Close saved scenarios">×</button></div>
+          <div id="libraryList"></div>
+        </section>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <div class="page-head">
+      <div><h1>Shortage planner</h1><p>See which orders a late receipt puts at risk and test a recovery.</p></div>
+      <button type="button" id="save" class="primary" disabled>Save scenario</button>
+    </div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="demoStrip" class="demo-strip" hidden>
+      <span class="demo-label">Try a sample</span>
+      <div class="demo-actions">
+        <button type="button" id="presetBearing" class="preset-button" hidden>Bearing delay · PO-7001 (Dec 7)</button>
+        <button type="button" id="presetChain" class="preset-button" hidden>Chain trade-off · PO-7002 (Dec 10 + substitute)</button>
+      </div>
+    </div>
+    <section class="panel agent-panel" id="agentPanel" aria-labelledby="agentTitle">
+      <details id="agentDetails">
+        <summary class="agent-summary">
+          <span class="agent-heading"><h2 id="agentTitle">Purchasing agent</h2><span id="agentStatus" class="agent-badge">Checking CLI…</span></span>
+          <span class="agent-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="agent-body">
+          <p id="agentNote" class="agent-note" hidden>Install and sign in to the Codex CLI to ask natural-language delay questions. All planning, Relate graph inspection, and saved scenarios work locally without it.</p>
+          <form id="agentForm"><label for="agentQuestion">Describe a supplier delay</label>
+            <div class="agent-input"><input id="agentQuestion" maxlength="1600" required value="Northline moved PO-7001 to December 7. Which orders can we recover?">
+            <button class="primary" id="investigate" disabled>Investigate delay</button></div>
+          </form>
+          <div id="agentReply" role="status" aria-live="polite"></div>
+        </div>
+      </details>
+    </section>
+    <div class="workbench">
+      <aside class="controls panel" aria-labelledby="receiptTitle">
+        <div class="section-heading"><span class="receipt-mark" aria-hidden="true"></span><h2 id="receiptTitle">Receipt scenario</h2></div>
+        <form id="scenarioForm">
+          <fieldset id="inputs" disabled>
+            <label for="receipt">Incoming receipt</label><select id="receipt" required><option>Loading receipts…</option></select>
+            <dl id="receiptFacts" class="facts"></dl>
+            <div class="date-section"><label for="eta">Modeled arrival</label><input type="date" id="eta" required><div class="date-tools"><span id="dateDiff"></span><button type="button" id="resetDate" class="text-button" hidden>Reset date</button></div></div>
+            <label class="toggle-row" for="substitute"><input id="substitute" type="checkbox"><span class="switch" aria-hidden="true"></span><span>Use approved substitute</span></label>
+            <p class="field-note" id="subNote"></p>
+            <div class="note-section"><label for="scenarioNote">Scenario note <span class="muted">(optional)</span></label><input type="text" id="scenarioNote" maxlength="120" placeholder="e.g. Hold 204 or expedite PO-7002"></div>
+          </fieldset>
+        </form>
+      </aside>
+      <div class="results" id="results" aria-busy="true">
+        <section class="panel overview" aria-labelledby="coverageTitle">
+          <div class="section-heading"><h2 id="coverageTitle">Material coverage</h2></div>
+          <div class="metrics" id="metrics"></div>
+          <div class="coverage-key" id="coverageKey" hidden><span><i class="dot covered"></i>Covered</span><span><i class="dot short"></i>Short</span><span id="reviewKey"><i class="dot review"></i>Needs review</span></div>
+          <div class="coverage-chart" id="coverageChart"></div>
+        </section>
+        <section class="panel impact" aria-labelledby="ordersTitle">
+          <div class="table-head"><div class="section-heading"><h2 id="ordersTitle">Order impact</h2></div>
+            <div role="group" aria-label="Filter orders" class="segment"><button id="allOrders" type="button" aria-pressed="true">All</button><button id="affectedOrders" type="button" aria-pressed="false">Affected</button></div>
+          </div>
+          <div id="orderTable" class="table-scroll"><p class="placeholder">Loading order comparison…</p></div>
+        </section>
+      </div>
+    </div>
+    <section id="evidence" class="panel evidence" aria-labelledby="evidenceTitle" hidden><div class="section-heading"><span class="trace-icon" aria-hidden="true"></span><h2 id="evidenceTitle">Order evidence</h2><span class="order-tag" id="selectedOrder"></span></div>
+      <figure class="order-graph">
+        <div class="graph-head">
+          <figcaption id="graphCaption">Relate graph behind this order <span>Click or hover any node or edge for stored properties.</span></figcaption>
+          <div role="group" aria-label="Graph scope" class="segment">
+            <button id="graphScopeOrder" type="button" aria-pressed="true">Selected order</button>
+            <button id="graphScopeImpact" type="button" aria-pressed="false">All competing orders</button>
+          </div>
+        </div>
+        <div id="orderGraph" class="graph-scroll"></div>
+        <div id="graphInspector" class="graph-inspector" aria-live="polite"><span class="muted">Select any node or edge in the Relate graph to inspect its stored properties.</span></div>
+        <details id="graphCypher" class="cypher-box" hidden>
+          <summary><span class="cypher-title">Relate Cypher query</span><span id="graphMeta" class="cypher-meta"></span></summary>
+          <pre><code id="graphCypherCode"></code></pre>
+        </details>
+      </figure>
+      <div id="evidenceBody"></div>
+    </section>
+    <noscript>Enable JavaScript to compare receipt scenarios and inspect order evidence.</noscript>
+  </main>
+</body>
+</html>
